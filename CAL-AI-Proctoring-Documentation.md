@@ -204,34 +204,60 @@ For a simple non-ML approach, blur detection often uses the variance of the Lapl
   If using an ML model, training involves labeled images (e.g., a dataset of sharp vs. blurry images). For non-ML, no training is required, only setting a threshold.
 
 - **Mathematics (Non-ML Approach):**  
-  Consider the grayscale image \( I \). The Laplacian operator \( L \) approximates the second spatial derivative:
-  \[
-  L(x,y) = \frac{\partial^2 I}{\partial x^2} + \frac{\partial^2 I}{\partial y^2}
-  \]
-  
+  Consider the grayscale image $`I`$. The Laplacian operator $`L`$ approximates the second spatial derivative:
+  $`L(x,y) = \frac{\partial^2 I}{\partial x^2} + \frac{\partial^2 I}{\partial y^2}`$
+
   In discrete form, this is done using a kernel (e.g.):
-  \[
-  \begin{bmatrix}
+  $`\begin{bmatrix}
   0 & 1 & 0 \\
   1 & -4 & 1 \\
   0 & 1 & 0
-  \end{bmatrix}
-  \]
+  \end{bmatrix}`$
+
+  After computing the Laplacian image $`L`$, we calculate its variance:
+  $`\sigma^2 = \frac{1}{N}\sum_{x,y}(L(x,y) - \mu)^2`$
+  where $`\mu`$ is the mean of the Laplacian values and $`N`$ is the total number of pixels.
   
-  After computing the Laplacian image \( L \), we calculate its variance:
-  \[
-  \sigma^2 = \frac{1}{N}\sum_{x,y}(L(x,y) - \mu)^2
-  \]
-  where \( \mu \) is the mean of the Laplacian values and \( N \) is the total number of pixels.
-  
-  A higher variance indicates a sharper image. By setting a threshold \( T \):
-  - If \( \sigma^2 < T \), the image is considered blurry.
-  - If \( \sigma^2 \geq T \), the image is considered sharp.
+  A higher variance indicates a sharper image. By setting a threshold $`T`$:
+  - If $`\sigma^2 < T`$, the image is considered blurry.
+  - If $`\sigma^2 \geq T`$, the image is considered sharp.
 
 - **Potential Pitfalls:**  
   - **Lighting and Noise:** Very noisy images might appear as “sharp” due to high gradient variance.  
   - **Texture Variation:** Some images are naturally low in texture (e.g., sky), leading to low variance without being truly “blurry.”  
-  - **Threshold Selection:** Choosing a universal threshold \( T \) is challenging due to scene variability.
+  - **Threshold Selection:** Choosing a universal threshold $`T`$ is challenging due to scene variability.
+
+---
+
+## 3. Implementation
+
+**Integration with the Frontend:**
+1. **Image Acquisition:**  
+   The frontend captures or receives an image frame from a webcam or file input.
+
+2. **Laplacian Computation:**  
+   Using OpenCV.js in the browser, apply the Laplacian operator to the image.
+
+3. **Variance Calculation:**  
+   Compute the variance of the resulting Laplacian image and compare it to a chosen threshold.
+
+4. **User Feedback:**  
+   Display a message or visual indicator if the image is deemed blurry. This could prompt the user to capture another image or adjust their camera focus.
+
+---
+
+## 4. Future Prospects
+
+- **ML-based Classification:**  
+  Incorporate a CNN trained to distinguish blurred and sharp images under various conditions, improving robustness over simple variance-based methods.
+
+- **Adaptive Thresholding:**  
+  Dynamically adjust the threshold based on scene content or use machine learning to determine scene-specific thresholds.
+
+- **Integration with Other Quality Metrics:**  
+  Combine blur detection with other image quality metrics (e.g., noise level, exposure) for comprehensive quality assessment.
+
+---
 
 ---
 
