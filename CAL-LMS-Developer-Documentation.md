@@ -26,13 +26,25 @@ This documentation outlines the structure, hierarchy, and workflows within the L
 - Create and manage courses and modules.
 - Add, update, and remove content (videos, articles, assessments).
 
-### **2. Staff**
+### **2. Students**
+- Enroll in courses and access course content.
+- Complete assessments.
+
+### **3. Staff**
 - Administrative support for courses and students.
 - Manage student enrollments and grading (if delegated).
 
-### **3. Students**
-- Enroll in courses and access course content.
-- Complete assessments.
+### **4. Moderator**
+- Manage courses and course related content for assigned institutions.
+- Allow CREATE, READ and UPDATE operations on courses associated with assigned institutions.
+
+### **5. Admin**
+- Manage courses and course related content for all institutions.
+- Allow CREATE, READ and UPDATE operations on any course.
+
+### **6. Super Admin**
+- Manage courses and course related content for all institutions.
+- Allow CREATE, READ, UPDATE and DELETE operations on any course.
 
 ---
 
@@ -81,9 +93,8 @@ This documentation outlines the structure, hierarchy, and workflows within the L
 
 ### **2. Access Levels**
 - **Public:** Any student can register.
-- **Unlisted:** Only students from the associated institute can register.
-- **Private:** Registration is restricted to specific students chosen by the instructor or institute.
-
+- **Unlisted:** Registration is restricted to specific students chosen by the instructor.
+- **Private:** Only students from the associated institute can register.
 ---
 
 ## **Video and Assessment Processing Pipelines**
