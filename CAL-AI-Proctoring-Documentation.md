@@ -121,14 +121,14 @@ Hand detection models can be trained on annotated datasets containing images of 
   Datasets like EgoHands or custom-collected sets with labeled hand positions provide ground truth for training. Each image annotation includes bounding box coordinates `[x_min, y_min, x_max, y_max]`.
 
 - **Mathematics (Model Explanation):**  
- $` A typical hand detection model outputs:
+  A typical hand detection model outputs:
   1. **Class Scores (C):** Probability that a bounding box contains a hand vs. background (often a binary classification: hand or no-hand).  
      - **Mathematically:** For each proposed region, the model computes `p(hand)` and `p(no-hand)`.  
      - Using a softmax layer, the class probability for “hand” is:
        $`
        p(\text{hand}) = \frac{e^{z_{\text{hand}}}}{e^{z_{\text{hand}}} + e^{z_{\text{no-hand}}}}
        
-       where \( z_{\text{hand}} \) and \( z_{\text{no-hand}} \) are the model’s unnormalized logit outputs.`$
+       where \( z_{\text{hand}} \) and \( z_{\text{no-hand}} \) are the model’s unnormalized logit outputs.
 
   2. **Bounding Box Regression (B):** Adjusts anchor box coordinates to tightly fit the hand.  
      - If an anchor box’s coordinates are $`\((x_a, y_a, w_a, h_a)\) and ground truth box is \((x_t, y_t, w_t, h_t)\), the model learns offsets \((t_x, t_y, t_w, t_h)\)`$ defined as:
@@ -139,7 +139,7 @@ Hand detection models can be trained on annotated datasets containing images of 
        \[
        L = L_{\text{cls}}(p, p^{*}) + \lambda L_{\text{reg}}(t, t^{*})
        \]
-       where \( p^{*} \) and \( t^{*} \) are the ground truth labels and offsets, and \(\lambda\) is a weighting factor.
+       where $`\( p^{*} \) and \( t^{*} \)`$ are the ground truth labels and offsets, and \(\lambda\) is a weighting factor.
 
 - **Potential Pitfalls:**  
   - **Occlusions:** Hands partially hidden by objects can be missed.  
