@@ -1,12 +1,12 @@
 ## **Table of Contents**
-1. [[Introduction](https://chatgpt.com/?temporary-chat=true#introduction)](#introduction)
-2. [[User Roles and Permissions](https://chatgpt.com/?temporary-chat=true#user-roles-and-permissions)](#user-roles-and-permissions)
-3. [[Courses Architecture](https://chatgpt.com/?temporary-chat=true#courses-architecture)](#courses-architecture)
-4. [[Content Types and Structure](https://chatgpt.com/?temporary-chat=true#content-types-and-structure)](#content-types-and-structure)
-5. [[Course Instances and Access Levels](https://chatgpt.com/?temporary-chat=true#course-instances-and-access-levels)](#course-instances-and-access-levels)
-6. [[Video and Assessment Processing Pipelines](https://chatgpt.com/?temporary-chat=true#video-and-assessment-processing-pipelines)](#video-and-assessment-processing-pipelines)
-7. [[Institute and Registration Flow](https://chatgpt.com/?temporary-chat=true#institute-and-registration-flow)](#institute-and-registration-flow)
-8. [[Development Notes](https://chatgpt.com/?temporary-chat=true#development-notes)](#development-notes)
+1. [Introduction](#introduction)
+2. [User Roles and Permissions](#user-roles-and-permissions)
+3. [Courses Architecture](#courses-architecture)
+4. [Content Types and Structure](#content-types-and-structure)
+5. [Course Instances and Access Levels](#course-instances-and-access-levels)
+6. [Video and Assessment Processing Pipelines](#video-and-assessment-processing-pipelines)
+7. [Institute and Registration Flow](#institute-and-registration-flow)
+8. [Development Notes](#development-notes)
 
 ---
 
