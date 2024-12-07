@@ -123,28 +123,25 @@ Hand detection models can be trained on annotated datasets containing images of 
 - **Mathematics (Model Explanation):**  
   A typical hand detection model outputs:
   1. **Class Scores (C):** Probability that a bounding box contains a hand vs. background (often a binary classification: hand or no-hand).  
-     - **Mathematically:** For each proposed region, the model computes `p(hand)` and `p(no-hand)`.  
+     - **Mathematically:** For each proposed region, the model computes $`p(\text{hand})`$ and $`p(\text{no-hand})`$.  
      - Using a softmax layer, the class probability for “hand” is:
-       $`
-       p(\text{hand}) = \frac{e^{z_{\text{hand}}}}{e^{z_{\text{hand}}} + e^{z_{\text{no-hand}}}}
-       
-       where \( z_{\text{hand}} \) and \( z_{\text{no-hand}} \) are the model’s unnormalized logit outputs.
+       $`p(\text{hand}) = \frac{e^{z_{\text{hand}}}}{e^{z_{\text{hand}}} + e^{z_{\text{no-hand}}}}`$
+
+       where $`z_{\text{hand}}`$ and $`z_{\text{no-hand}}`$ are the model’s unnormalized logit outputs.
 
   2. **Bounding Box Regression (B):** Adjusts anchor box coordinates to tightly fit the hand.  
-     - If an anchor box’s coordinates are $`\((x_a, y_a, w_a, h_a)\) and ground truth box is \((x_t, y_t, w_t, h_t)\), the model learns offsets \((t_x, t_y, t_w, t_h)\)`$ defined as:
-       \[
-       t_x = \frac{x_t - x_a}{w_a}, \quad t_y = \frac{y_t - y_a}{h_a}, \quad t_w = \log\left(\frac{w_t}{w_a}\right), \quad t_h = \log\left(\frac{h_t}{h_a}\right)
-       \]
+     - If an anchor box’s coordinates are $`(x_a, y_a, w_a, h_a)`$ and ground truth box is $`(x_t, y_t, w_t, h_t)`$, the model learns offsets $`(t_x, t_y, t_w, t_h)`$ defined as:
+       $`t_x = \frac{x_t - x_a}{w_a}, \quad t_y = \frac{y_t - y_a}{h_a}, \quad t_w = \log\left(\frac{w_t}{w_a}\right), \quad t_h = \log\left(\frac{h_t}{h_a}\right)`$
+
      - The loss function combines classification loss (e.g., cross-entropy) and regression loss (e.g., Smooth L1):
-       \[
-       L = L_{\text{cls}}(p, p^{*}) + \lambda L_{\text{reg}}(t, t^{*})
-       \]
-       where $`\( p^{*} \) and \( t^{*} \)`$ are the ground truth labels and offsets, and \(\lambda\) is a weighting factor.
+       $`L = L_{\text{cls}}(p, p^{*}) + \lambda L_{\text{reg}}(t, t^{*})`$
+
+       where $`p^{*}`$ and $`t^{*}`$ are the ground truth labels and offsets, and $`\lambda`$ is a weighting factor.
 
 - **Potential Pitfalls:**  
   - **Occlusions:** Hands partially hidden by objects can be missed.  
   - **Complex Backgrounds:** Similar color tones or patterns may lead to false positives.  
-  - **Lighting Variability:** Poor lighting or shadows affect detection quality.`$
+  - **Lighting Variability:** Poor lighting or shadows affect detection quality.
 
 ---
 
