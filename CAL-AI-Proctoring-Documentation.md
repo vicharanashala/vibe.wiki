@@ -9,7 +9,7 @@ The AI proctoring components used in this project are:
 
 # Documentation
 
-#Pose Detection
+# Pose Detection
 
 ## 1. Overview
 
