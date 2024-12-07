@@ -1,83 +1,68 @@
 The AI proctoring components used in this project are: 
 
-* Multi-Person detection
 * Human speech detection
+* Multi-Person detection
 * Hands and Blur detection
 
-# Multi-Person Detection Component
+# VAD
 
-This React component uses the TensorFlow.js COCO-SSD model to detect and count the number of people in a live webcam feed. It processes video frames in real-time and overlays bounding boxes for detected individuals.
+## 1. Overview
+- **Purpose**: The Voice Activity Detection (VAD) system aims to detect speech activity in real-time audio streams, helping to distinguish between speech and non-speech segments. This can be applied in making sure that the student focuses on the content and is not distracted in speaking to someone else. This will also ensure that the student is not receiving any kind of verbal help.
+- **Model Types**: Classification Model
+- **Frameworks/Libraries**: 
+  - **MediaPipe** (for audio classification and hands detection)
+  - **TensorFlow Lite** (for running the model efficiently in the browser)
+  - **JavaScript** (for handling the front-end and integration with audio APIs)
 
-## Key Features
-- **Webcam Integration**: Accesses the user's webcam feed and streams it for analysis.
-- **Real-Time Detection**: Uses the COCO-SSD model to detect objects in the video feed and identifies people with a confidence threshold of 60%.
-- **Bounding Box Visualization**: Draws bounding boxes and labels on a canvas overlay to display detected individuals.
-- **Dynamic People Counting**: Updates the count of detected people in real-time.
+## 2. Models
+- **General Information**:
+  - The primary model used for voice activity detection is a **pre-trained audio classifier**, utilizing a **TensorFlow Lite** model (`yamnet.tflite`). This model is capable of detecting various sound categories, including speech, based on audio input.
+  - The classifier is designed to run efficiently in the browser environment, making it suitable for real-time audio classification.
+  - **Model Source**: The `yamnet.tflite` model is pre-trained and can be obtained from TensorFlow or similar sources.
+  - **Potential Pitfalls**:
+    - **Audio Quality**: The accuracy of the VAD system depends on the quality of the microphone input. Poor-quality microphones or noisy environments may lead to false positives or false negatives in speech detection.
+    - **Real-Time Processing**: Handling real-time audio streams in the browser can be computationally intensive, which may lead to delays or performance issues on lower-end devices.
 
-## Implementation Overview
-1. **Webcam Setup**:
-   - Uses the `navigator.mediaDevices.getUserMedia` API to access the webcam and display the feed in a hidden video element.
+## 3. Implementation
+- **Integration**:
+  - The voice activity detection system is integrated with a **React frontend** using the **MediaPipe API** for audio classification.
+  - The frontend uses an **AudioContext** to capture audio from the user's microphone. The captured audio is processed in real-time, and the `yamnet.tflite` model is used to classify the audio data to determine whether speech is present.
+  - **AudioClassifier** from MediaPipe is initialized, and a script processor is used to handle the audio data in chunks.
+  - The system continuously checks for the presence of speech and updates the UI (e.g., displaying "Speaking detected" when speech is identified).
 
-2. **Model Loading**:
-   - Loads the pre-trained COCO-SSD model asynchronously.
-
-3. **Detection and Rendering**:
-   - Processes video frames at regular intervals (200ms) to detect objects.
-   - Filters predictions for "person" class with a confidence score above 0.6.
-   - Draws bounding boxes and labels on a `<canvas>` element and updates the live people count.
-
-4. **Cleanup**:
-   - Stops the webcam stream when the component is unmounted to free resources.
-
-## Dependencies
-- **TensorFlow.js**: For running the COCO-SSD model in the browser.
-- **COCO-SSD Model**: Pre-trained model for object detection.
-
-## Why COCO-SSD?
-This model has been chosen for its simplicity and ease of use. We are open to suggestions on utilizing other models.
-
-## Usage
-The component renders a counter showing the number of people detected. The video feed and canvas are hidden from view but used for processing.
-
-```tsx
-<MultiPersonDetection />
+## 4. Future Prospects
+- **Model Improvements**: Future versions of the system could decrease computation intensity by integrating more specialized models.
 
 
+# Multi-Person Detection Model
 
-# Voice Activity Detection Component
+## 1. Overview
+- **Purpose**: The Multi-Person Detection system is designed to raise flags when there are multiple people in the camera feed, ensuring that the student is alone in the room while using the platform.
+- **Model Types**: Object Detection (detecting and classifying people within images or video frames).
+- **Frameworks/Libraries**: 
+  - **COCO-SSD** (for object detection, particularly focused on detecting people)
+  - **TensorFlow.js** (for running the object detection model in the browser)
+  - **React** (for frontend integration)
+  - **HTML5 Canvas API** (for drawing bounding boxes and displaying results)
 
-This React component implements a **Voice Activity Detection** system using the Mediapipe Audio Classifier. It listens to audio input, detects speech activity, and logs when speech is detected with a confidence score.
+## 2. Models
+- **General Information**:
+  - The primary model used for multi-person detection is the **COCO-SSD** model, which is pre-trained on the COCO dataset. This model is designed to detect a wide range of objects, including people, animals, and everyday items.
+  - **Model Source**: The COCO-SSD model is provided by TensorFlow and is pre-trained on the COCO dataset, which contains a variety of labeled images for object detection tasks.
+  - **Potential Pitfalls**:
+    - **Accuracy in Real-World Scenarios**: While the COCO-SSD model is powerful, its accuracy can be impacted by factors like lighting conditions, occlusion (when people are partially hidden), and video resolution.
+    - **Performance**: Real-time detection in the browser can be computationally intensive, particularly with multiple objects. The performance may degrade on lower-end devices or if there are too many objects in the frame.
 
-## Key Features
-- **Audio Classifier Initialization**: Downloads and caches the model (`yamnet.tflite`) using the browser's Cache API to minimize re-fetching.
-- **Audio Streaming**: Accesses the user's microphone using `getUserMedia` and processes audio in real-time.
-- **Speech Detection**: Classifies audio data and identifies speech if its confidence score exceeds 0.5.
+## 3. Implementation
+- **Integration**:
+  - The multi-person detection system is integrated with a **React frontend**. The video stream is captured via the browser's **getUserMedia** API, which provides access to the user's webcam.
+  - The **TensorFlow.js** library is used to load and run the pre-trained COCO-SSD model in the browser. Every 200ms, the system processes the video frame to detect people and draw bounding boxes around them.
+  - The results are displayed using the **HTML5 Canvas API**. The bounding boxes are drawn over the video feed, and the number of detected people is updated in real-time on the UI.
+  - The system runs in the background continuously detecting people as long as the webcam feed is active.
 
-## Implementation Overview
-1. **State Management**:
-   - `audioClassifier`: Stores the initialized audio classifier instance.
-   - `audioCtx`: Manages the audio context for processing streams.
+## 4. Future Prospects
+- **Model Improvements**: Efforts can be made to reduce the computational intensity of the component.
 
-2. **Model Caching**:
-   - `cacheModel` function ensures the model is fetched only once and reused from the cache.
 
-3. **Real-Time Audio Classification**:
-   - The microphone stream is connected to an `AudioContext` and processed via a `ScriptProcessorNode`.
-   - Audio frames are classified, and results are analyzed to detect speech activity.
 
-4. **Asynchronous Initialization**:
-   - `useEffect` triggers audio classifier setup on component mount.
-
-## Dependencies
-- **Mediapipe Audio Tasks**: For audio classification and WASM-based model inference.
-- **Browser APIs**: Utilizes `navigator.mediaDevices` for microphone access and Cache API for model storage.
-
-## Why Mediapipe?
-We have tried other models such as VAD.js, ricky0123/vad and the web browser's integrated Web Speech API. However, issues lik browser compatibility and detection of non-human sounds or background noises were faced. This Mediapipe model is capable of detecting human speech in all languages.
-
-## Usage
-The component renders a heading and message, indicating it's actively listening for voice activity. Logs speech detection in the console.
-
-```tsx
-<VoiceActivityDetection />
 
