@@ -256,37 +256,6 @@ For a simple non-ML approach, blur detection often uses the variance of the Lapl
 
 ---
 
----
-
-## 3. Implementation
-
-**Integration with the Frontend:**
-1. **Image Acquisition:**  
-   The frontend captures or receives an image frame from a webcam or file input.
-
-2. **Laplacian Computation:**  
-   Using OpenCV.js in the browser, apply the Laplacian operator to the image.
-
-3. **Variance Calculation:**  
-   Compute the variance of the resulting Laplacian image and compare it to a chosen threshold.
-
-4. **User Feedback:**  
-   Display a message or visual indicator if the image is deemed blurry. This could prompt the user to capture another image or adjust their camera focus.
-
----
-
-## 4. Future Prospects
-
-- **ML-based Classification:**  
-  Incorporate a CNN trained to distinguish blurred and sharp images under various conditions, improving robustness over simple variance-based methods.
-
-- **Adaptive Thresholding:**  
-  Dynamically adjust the threshold based on scene content or use machine learning to determine scene-specific thresholds.
-
-- **Integration with Other Quality Metrics:**  
-  Combine blur detection with other image quality metrics (e.g., noise level, exposure) for comprehensive quality assessment.
-
----
 
 # Web Gaze Detection:
 
