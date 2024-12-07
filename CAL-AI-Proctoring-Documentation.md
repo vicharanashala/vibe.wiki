@@ -90,7 +90,7 @@ This React component uses Mediapipe's Pose and FacePose detection model to detec
   - The voice activity detection system is integrated with a **React frontend** using the **MediaPipe API** for audio classification.
   - The frontend uses an **AudioContext** to capture audio from the user's microphone. The captured audio is processed in real-time, and the `yamnet.tflite` model is used to classify the audio data to determine whether speech is present.
   - **AudioClassifier** from MediaPipe is initialized, and a script processor is used to handle the audio data in chunks.
-  - The system continuously checks for the presence of speech and updates the UI (e.g., displaying "Speaking detected" when speech is identified).
+  - The system continuously checks for the presence of speech and logs "Speaking detected" when it is heard.
 
 ## 4. Future Prospects
 - **Model Improvements**: Future versions of the system could decrease computation intensity by integrating more specialized models.
