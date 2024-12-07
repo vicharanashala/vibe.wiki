@@ -2,9 +2,10 @@ The AI proctoring components used in this project are:
 
 * Pose Detection
 * Web Gaze Detection (To be replaced with Pose Detection)
+* Hand Detection
+* Blur Detection
 * Human speech detection
 * Multi-Person detection
-* Hands and Blur detection
 
 # Documentation
 
