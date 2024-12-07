@@ -6,66 +6,92 @@ The AI proctoring components used in this project are:
 * Multi-Person detection
 * Hands and Blur detection
 
-# Pose Detection
+# Documentation
 
-This React component uses Mediapipe's Pose and FacePose detection model to detect the coordinates of the person in the camera. The model has been customised to be working as per the need which now marks 3 coordinates, 2 eyes and 1 nose and does the job of - detecting if the student is watching the lecture, and checking if the person is showing a lot of distraction while watching the lecture, and flag the user in case the user is showing a lot of distraction.
+## 1. Overview
 
-## Model Types and Frameworks/Libraries:
--  **Regression and Landmark Detection**
--  **Mediapipe Pose:** A framework for detecting the human pose landmarks
--  **React JS:** Using TypeScript to make the model work as per react frontend configuration
+**Purpose:**  
+This project uses an AI-based Pose detection model to determine if a user’s face (specifically the nose and eyes) is centered within a designated area on the screen. By analyzing the relative positions of key facial landmarks, it can infer if the user is looking at the lecture (i.e., maintaining focus) or showing signs of distraction.
 
-## General Information
-- **Training Dataset:** 
-    - Mediapipe Pose is pre-trained on diverse datasets of human poses, making it robust to various user scenarios, lighting conditions, and camera qualities.
+**Model Types:**  
+- **Pose Estimation (Landmark Detection):** The system identifies and tracks specific facial landmarks (nose, left eye, right eye) in real-time.
 
-- **Model Source:**
-    - The Mediapipe Pose model is accessed via a CDN: https://cdn.jsdelivr.net/npm/@mediapipe/pose/
+**Frameworks/Libraries:**  
+- **Mediapipe Pose:** Provides real-time pose landmark detection.  
+- **Camera Utils (Mediapipe):** Facilitates real-time video capturing from the webcam.  
+- **React:** Integrates the pose detection result into a web-based frontend interface.
 
-- **Potential Pitfalls**
-    - Environmental Challenges: Poor lighting and low-resolution webcams can impact detection accuracy.
+---
 
-- **Real-Time Constraints:**
-    - High computational load on low-performance devices may cause lag or frame drops.
+## 2. Models
 
-- **Edge Cases:** Poses with occlusions or extreme tilts can result in false negatives or misalignments
+**General Information:**
+- **Training Dataset:**  
+  The Mediapipe Pose model is pre-trained on a large, diverse dataset of human poses and facial landmarks. The user does not need to retrain the model; it comes out-of-the-box with robust detection capabilities.
+  
+- **Model Source:**  
+  The model is accessed via a CDN provided by Mediapipe. It runs locally in the browser, leveraging the user’s webcam feed as input.
 
-## Implementation
-   Integration
-   The Face Pose Detection System is integrated into a React-based frontend, utilizing the Mediapipe Pose library for real-time detection.
+- **Potential Pitfalls:**
+  - **Lighting Conditions:** Poor lighting can reduce the reliability of landmark detection.
+  - **Camera Quality & Positioning:** Low-resolution or angled webcams might fail to accurately identify landmarks.
+  - **User Movement:** Rapid head movement or partial occlusion of the face can cause intermittent detection failures.
+  
+---
 
-- **Core Functionalities**
-1. Pose Detection Logic
-        - Captures a live video feed using the browser's webcam.
-        - Processes each video frame to detect key landmarks (e.g., nose, leftEye, rightEye).
-        - Calculates key metrics:
-             - Nose-Eye Distance: Indicates alignment and focus.
-             - Eye Spacing: Detects if the user is looking away.
+## 3. Implementation
 
-2. Visual Feedback
-        - Draws bounding boxes on a canvas overlay to highlight whether the user is within the focus area.
-        - Updates the status (e.g., "User inside the frame", "Focus on the lecture!") in real-time.
+**Integration (How the AI model integrates with the frontend):**
+1. **Video Input Acquisition:**  
+   The code uses `navigator.mediaDevices.getUserMedia({ video: true })` under the hood (through `Camera` from Mediapipe) to capture frames from the user’s webcam.
 
-3. Frontend Integration
-        - React's useEffect initializes Mediapipe Pose and manages the detection logic dynamically.
-        - React state (useState) and references (useRef) handle live pose data and UI updates.
+2. **Pose Detection with Mediapipe:**  
+   Each frame from the webcam is processed by the Mediapipe Pose model, returning facial landmarks like nose ($`(x_N, y_N)`$) and eyes ($`(x_{L}, y_{L}), (x_{R}, y_{R})`$).
 
-## Future Prospects
-### Enhancements
-1. Detection Accuracy
-        - Extend the landmark set to include shoulders and mouth for more comprehensive posture tracking.
-        - Fine-tune thresholds for eye spacing and nose-eye alignment to reduce false positives.
-2. Multimodal Feedback
-        - Combine pose detection with emotion recognition via facial expressions or audio analysis.
+3. **Mathematical Computations for Focus Detection:**  
+   After obtaining landmarks, the code performs geometric calculations to determine user focus:
+   
+   - **Checking if the Nose is Inside a Defined Box:**  
+     A rectangular “center box” is drawn at coordinates $(x_{box}, y_{box})$ with dimensions width $W$ and height $H$. If the nose position $(x_N, y_N)$ (scaled to the canvas coordinate system) satisfies:  
+     $`x_{box} < x_N < x_{box}+W`$ and $`y_{box} < y_N < y_{box}+H`$  
+     then the user is considered “inside the frame.”
+   
+   - **Calculating Eye Differences:**  
+     Let $`x_{L}`$ and $`x_{R}`$ be the normalized $x$-coordinates of the left and right eye landmarks respectively. The horizontal eye difference is:  
+     $`eyeDiff = |x_{L} - x_{R}|`$.
+   
+   - **Nose-Eye Distance Calculation:**  
+     To gauge if the user is looking straight ahead, we consider the midpoint of the eyes:  
+     $`x_{eyeCenter} = \frac{x_{L} + x_{R}}{2}`$  
+     The nose-eye distance is:  
+     $`noseEyeDistance = |x_{N} - x_{eyeCenter}|`$.
+   
+   - **Interpreting the Metrics:**  
+     If $`eyeDiff < 0.050`$ or $`noseEyeDistance < 0.0010`$, the system concludes that the user might be looking away or not maintaining a proper viewing angle. In that case, it increments a “look away” counter.
+   
+   By setting empirical thresholds, these distances and differences convert into actionable logic for focus detection.
+   
+4. **User Feedback and UI Updates:**  
+   - A status message is displayed to indicate if the user is “inside the frame” or “focus on the lecture!”  
+   - A “look away” count increments whenever the user seems distracted, providing a simple metric for gauging attention over time.
 
-### Scalability
-- Enable support for multiple user detection in group settings (e.g., classrooms, team meetings).
-- Optimize the system for mobile devices and low-power environments.
+---
 
-### Extended Applications
-- Healthcare: Use for real-time posture correction during physiotherapy or fitness routines.
-- VR/AR Integration: Incorporate into virtual reality environments for immersive feedback.
-- Data Analytics: Add dashboards to monitor and visualize attention trends for educators and managers.
+## 4. Future Prospects
+
+- **Expanded Landmark Usage:**  
+  Incorporate more facial landmarks (e.g., mouth, shoulders) for even more robust engagement metrics, such as detecting if the user is talking or nodding.
+
+- **Temporal Analysis with Smoothing:**  
+  Apply temporal averaging or filtering to the nose-eye distance and eye difference measurements to reduce noise and improve accuracy over multiple frames.
+
+- **Multi-person Scenarios:**  
+  Extend the approach to handle multiple faces simultaneously, useful in group online sessions or lectures.
+
+- **Integration with Other Modalities:**  
+  Combine gaze/pose detection with speech analysis or facial expression recognition for comprehensive user engagement tracking.
+
+---  
 
 # VAD
 
