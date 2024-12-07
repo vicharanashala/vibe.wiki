@@ -125,10 +125,10 @@ Hand detection models can be trained on annotated datasets containing images of 
   1. **Class Scores (C):** Probability that a bounding box contains a hand vs. background (often a binary classification: hand or no-hand).  
      - **Mathematically:** For each proposed region, the model computes `p(hand)` and `p(no-hand)`.  
      - Using a softmax layer, the class probability for “hand” is:
-       \[
+       $`\[
        p(\text{hand}) = \frac{e^{z_{\text{hand}}}}{e^{z_{\text{hand}}} + e^{z_{\text{no-hand}}}}
        \]
-       where \( z_{\text{hand}} \) and \( z_{\text{no-hand}} \) are the model’s unnormalized logit outputs.
+       where \( z_{\text{hand}} \) and \( z_{\text{no-hand}} \) are the model’s unnormalized logit outputs.`$
 
   2. **Bounding Box Regression (B):** Adjusts anchor box coordinates to tightly fit the hand.  
      - If an anchor box’s coordinates are \((x_a, y_a, w_a, h_a)\) and ground truth box is \((x_t, y_t, w_t, h_t)\), the model learns offsets \((t_x, t_y, t_w, t_h)\) defined as:
