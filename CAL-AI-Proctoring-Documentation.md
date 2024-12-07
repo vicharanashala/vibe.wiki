@@ -1,8 +1,53 @@
 The AI proctoring components used in this project are: 
 
+* Pose Detection
 * Human speech detection
 * Multi-Person detection
 * Hands and Blur detection
+
+# Pose Detection
+
+This React component uses Mediapipe's Pose and FacePose detection model to detect the coordinates of the person in the camera. The model has been customised to be working as per the need which now marks 3 coordinates, 2 eyes and 1 nose and does the job of - detecting if the student is watching the lecture, and checking if the person is showing a lot of distraction while watching the lecture, and flag the user in case the user is showing a lot of distraction.
+
+## Model Types and Frameworks/Libraries:
+-  **Regression and Landmark Detection**
+-  **Mediapipe Pose:** A framework for detecting the human pose landmarks
+-  **React JS:** Using TypeScript to make the model work as per react frontend configuration
+
+## General Information
+- **Training Dataset:** 
+    - Mediapipe Pose is pre-trained on diverse datasets of human poses, making it robust to various user scenarios, lighting conditions, and camera qualities.
+
+- **Model Source:**
+    - The Mediapipe Pose model is accessed via a CDN: https://cdn.jsdelivr.net/npm/@mediapipe/pose/
+
+- **Potential Pitfalls**
+    - Environmental Challenges: Poor lighting and low-resolution webcams can impact detection accuracy.
+
+- **Real-Time Constraints:**
+    - High computational load on low-performance devices may cause lag or frame drops.
+
+- **Edge Cases:** Poses with occlusions or extreme tilts can result in false negatives or misalignments
+
+## Implementation
+###Integration
+   The Face Pose Detection System is integrated into a React-based frontend, utilizing the Mediapipe Pose library for real-time detection.
+
+- **Core Functionalities**
+1. Pose Detection Logic
+        - Captures a live video feed using the browser's webcam.
+        - Processes each video frame to detect key landmarks (e.g., nose, leftEye, rightEye).
+        - Calculates key metrics:
+             - Nose-Eye Distance: Indicates alignment and focus.
+             - Eye Spacing: Detects if the user is looking away.
+
+2. Visual Feedback
+        - Draws bounding boxes on a canvas overlay to highlight whether the user is within the focus area.
+        - Updates the status (e.g., "User inside the frame", "Focus on the lecture!") in real-time.
+
+3. Frontend Integration
+        - React's useEffect initializes Mediapipe Pose and manages the detection logic dynamically.
+        - React state (useState) and references (useRef) handle live pose data and UI updates.
 
 # VAD
 
