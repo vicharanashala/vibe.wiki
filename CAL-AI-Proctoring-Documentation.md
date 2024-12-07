@@ -1,6 +1,7 @@
 The AI proctoring components used in this project are: 
 
 * Pose Detection
+* Web Gaze Detection (To be replaced with Pose Detection)
 * Human speech detection
 * Multi-Person detection
 * Hands and Blur detection
@@ -94,6 +95,75 @@ This React component uses Mediapipe's Pose and FacePose detection model to detec
 
 ## 4. Future Prospects
 - **Model Improvements**: Future versions of the system could decrease computation intensity by integrating more specialized models.
+
+# Web Gaze Detection:
+
+## 1. Overview
+
+**Purpose:**  
+This project leverages browser-based eye-tracking to improve user experience in web applications by detecting where on the screen a user is looking. Using WebGazer.js, a client-side machine learning library, the system correlates webcam-based eye features with screen coordinates. In a proctored training environment, this can help ensure that students remain attentive and engaged.
+
+**Model Types:**  
+- **Regression:** The solution uses regression techniques internally (e.g., ridge regression) to map detected eye features to screen coordinates.
+
+**Frameworks/Libraries:**  
+- **WebGazer.js:** An in-browser eye-tracking library that uses ML to estimate gaze positions.
+- **React:** A front-end library for building dynamic user interfaces.
+
+---
+
+## 2. Models
+
+**General Information:**  
+WebGazer.js trains the model on-the-fly, using calibration points that the user fixates on. Each calibration point provides a known screen position, allowing the model to learn how the user’s unique facial and eye attributes map to coordinates.
+
+- **Training Data Set:**  
+  Generated interactively from the user’s gaze. As the user looks at predefined positions on the screen, these positions form a labeled dataset for gaze estimation.
+
+- **Model Source:**  
+  The model is embedded in WebGazer.js, which is open-source and runs all ML computations in the browser. There is no need for external ML infrastructure.
+
+- **Potential Pitfalls:**  
+  - **Lighting Conditions:** Poor or changing lighting can reduce accuracy.
+  - **Camera Quality & Position:** Non-ideal webcam positioning or low resolution can hamper gaze detection.
+  - **User Movement:** Shifting posture or angle can degrade accuracy after calibration.
+  - **Limited Calibration:** Inadequate calibration data leads to less reliable gaze predictions.
+
+---
+
+## 3. Implementation
+
+**Integration with the Frontend:**  
+The component initializes WebGazer on mount. The workflow is:
+
+1. **Initialization:**  
+   Checks for `window.webgazer`. If found, sets regression parameters and starts video capture.
+
+2. **Calibration:**  
+   Displays a sequence of points on the screen. After each point, `window.webgazer.recordScreenPosition(x, y, "click")` is called to build the calibration dataset.
+
+3. **Real-Time Inference:**  
+   Once calibration is complete, WebGazer provides continuous gaze coordinates. The component uses these to determine if the user’s gaze is within a certain viewport region.
+
+4. **UI and Controls:**  
+   React handles the display of calibration instructions, prompts the user to begin calibration, and shows real-time status updates post-calibration.
+
+---
+
+## 4. Future Prospects
+
+- **Adaptive Calibration:**  
+  Automate re-calibration if the user’s position shifts or over time for sustained accuracy.
+
+- **Advanced Models:**  
+  Integrate with other ML frameworks (TensorFlow.js) or incorporate facial landmark models for enhanced precision.
+
+- **Contextual UI Actions:**  
+  Implement actions triggered by gaze position (e.g., auto-scroll, highlight UI elements) to improve user experience.
+
+- **Analytics & Improvement:**  
+  Collect anonymized gaze data (with consent) to continually refine and improve models and UX strategies.
+
 
 
 # Multi-Person Detection Model
