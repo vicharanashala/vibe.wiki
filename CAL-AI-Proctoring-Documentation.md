@@ -30,7 +30,7 @@ This React component uses Mediapipe's Pose and FacePose detection model to detec
 - **Edge Cases:** Poses with occlusions or extreme tilts can result in false negatives or misalignments
 
 ## Implementation
-###Integration
+   Integration
    The Face Pose Detection System is integrated into a React-based frontend, utilizing the Mediapipe Pose library for real-time detection.
 
 - **Core Functionalities**
@@ -48,6 +48,23 @@ This React component uses Mediapipe's Pose and FacePose detection model to detec
 3. Frontend Integration
         - React's useEffect initializes Mediapipe Pose and manages the detection logic dynamically.
         - React state (useState) and references (useRef) handle live pose data and UI updates.
+
+## Future Prospects
+## Enhancements
+1. Detection Accuracy
+        - Extend the landmark set to include shoulders and mouth for more comprehensive posture tracking.
+        - Fine-tune thresholds for eye spacing and nose-eye alignment to reduce false positives.
+2. Multimodal Feedback
+        - Combine pose detection with emotion recognition via facial expressions or audio analysis.
+
+##Scalability
+- Enable support for multiple user detection in group settings (e.g., classrooms, team meetings).
+- Optimize the system for mobile devices and low-power environments.
+
+##Extended Applications
+- Healthcare: Use for real-time posture correction during physiotherapy or fitness routines.
+- VR/AR Integration: Incorporate into virtual reality environments for immersive feedback.
+- Data Analytics: Add dashboards to monitor and visualize attention trends for educators and managers.
 
 # VAD
 
