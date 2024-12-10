@@ -7,6 +7,7 @@
 6. [Video and Assessment Processing Pipelines](#video-and-assessment-processing-pipelines)
 7. [Institute and Registration Flow](#institute-and-registration-flow)
 8. [Development Notes](#development-notes)
+9. [Fine-Grained Proctoring Features for Students](#fine-grained-proctoring-features-for-students)
 
 ---
 
@@ -146,4 +147,22 @@ This documentation outlines the structure, hierarchy, and workflows within the L
 - Use consistent naming conventions across modules.
 - Write reusable and scalable components for pipelines (e.g., video processing).
 - Maintain strict validation for content input (e.g., video URLs, timestamps).
+
+## **Fine-Grained Proctoring Features for Students**  
+
+This feature introduces configurable proctoring options for enhanced exam monitoring:  
+
+1. **Student Level Proctoring**  
+   - **Default**: The proctoring level will follow the course-level setting.  
+   - **No**: Proctoring is completely disabled for the student.  
+   - **Strict**: The student is subjected to strict proctoring, overriding the course-level setting.  
+
+2. **Course Level Proctoring**  
+   - **Enabled**: Proctoring is activated for the course.  
+   - **Disabled**: Proctoring is turned off for the course.  
+
+The final proctoring behavior will depend on a combination of the student’s setting and the course’s setting:  
+- **Student: No** → No proctoring, regardless of course setting.  
+- **Student: Strict** → Strict proctoring, regardless of course setting.  
+- **Student: Default** → Proctoring follows the course-level setting.  
 
