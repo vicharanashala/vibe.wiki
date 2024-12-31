@@ -1,4 +1,6 @@
-The AI proctoring components used in this project are: 
+# Documentation
+
+**Following is the list of AI proctoring components used in this project:**
 
 * Pose Detection
 * Hand Detection
@@ -6,12 +8,9 @@ The AI proctoring components used in this project are:
 * Human speech detection (VAD)
 * Virtual Background Detection (to be added soon)
 
+## Pose Detection
 
-# Documentation
-
-# Pose Detection
-
-## 1. Overview
+### 1. Overview
 
 **Purpose:**  
 This project uses an AI-based Pose detection model to determine if a user’s face (specifically the nose and eyes) is centered within a designated area on the screen. By analyzing the relative positions of key facial landmarks, it can infer if the user is looking at the lecture (i.e., maintaining focus) or showing signs of distraction. It is also used to detect the number of people in the camera feed.
@@ -26,7 +25,7 @@ This project uses an AI-based Pose detection model to determine if a user’s fa
 
 ---
 
-## 2. Models
+### 2. Models
 
 **General Information:**
 - **Training Dataset:**  
@@ -42,7 +41,7 @@ This project uses an AI-based Pose detection model to determine if a user’s fa
   
 ---
 
-## 3. Implementation
+### 3. Implementation
 
 **Integration (How the AI model integrates with the frontend):**
 1. **Video Input Acquisition:**  
@@ -80,7 +79,7 @@ This project uses an AI-based Pose detection model to determine if a user’s fa
 
 ---
 
-## 4. Future Prospects
+### 4. Future Prospects
 
 - **Expanded Landmark Usage:**  
   Incorporate more facial landmarks (e.g., mouth, shoulders) for even more robust engagement metrics, such as detecting if the user is talking or nodding.
@@ -96,9 +95,9 @@ This project uses an AI-based Pose detection model to determine if a user’s fa
 
 ---  
 
-# Hand Detection and Gesture Recognition
+## Hand Detection and Gesture Recognition
 
-## 1. Overview
+### 1. Overview
 
 **Purpose:**  
 This component leverages Mediapipe’s Hand Landmarker API to detect and analyze hand gestures in real-time from a webcam feed. It determines the number of hands in the feed and identifies specific gestures, such as raised fingers, thumbs-up, or thumbs-down.
@@ -114,7 +113,7 @@ This component leverages Mediapipe’s Hand Landmarker API to detect and analyze
 
 ---
 
-## 2. Models
+### 2. Models
 
 **Model Details:**  
 - **Pre-trained Mediapipe Hand Landmarker:**  
@@ -132,7 +131,7 @@ This component leverages Mediapipe’s Hand Landmarker API to detect and analyze
 
 ---
 
-## 3. Implementation
+### 3. Implementation
 
 **Workflow:**  
 
@@ -165,7 +164,7 @@ This component leverages Mediapipe’s Hand Landmarker API to detect and analyze
 
 ---
 
-## 4. Future Prospects
+### 4. Future Prospects
 
 - **Additional Gesture Support:**  
   Extend the logic to detect more complex hand gestures (e.g., "peace" or "OK" signs).  
@@ -183,9 +182,9 @@ This component leverages Mediapipe’s Hand Landmarker API to detect and analyze
 
 
 
-# VAD
+## VAD
 
-## 1. Overview
+### 1. Overview
 - **Purpose**: The Voice Activity Detection (VAD) system aims to detect speech activity in real-time audio streams, helping to distinguish between speech and non-speech segments. This can be applied in making sure that the student focuses on the content and is not distracted in speaking to someone else. This will also ensure that the student is not receiving any kind of verbal help.
 - **Model Types**: Classification Model
 - **Frameworks/Libraries**: 
@@ -193,7 +192,7 @@ This component leverages Mediapipe’s Hand Landmarker API to detect and analyze
   - **TensorFlow Lite** (for running the model efficiently in the browser)
   - **JavaScript** (for handling the front-end and integration with audio APIs)
 
-## 2. Models
+### 2. Models
 - **General Information**:
   - The primary model used for voice activity detection is a **pre-trained audio classifier**, utilizing a **TensorFlow Lite** model (`yamnet.tflite`). This model is capable of detecting various sound categories, including speech, based on audio input.
   - The classifier is designed to run efficiently in the browser environment, making it suitable for real-time audio classification.
@@ -202,98 +201,19 @@ This component leverages Mediapipe’s Hand Landmarker API to detect and analyze
     - **Audio Quality**: The accuracy of the VAD system depends on the quality of the microphone input. Poor-quality microphones or noisy environments may lead to false positives or false negatives in speech detection.
     - **Real-Time Processing**: Handling real-time audio streams in the browser can be computationally intensive, which may lead to delays or performance issues on lower-end devices.
 
-## 3. Implementation
+### 3. Implementation
 - **Integration**:
   - The voice activity detection system is integrated with a **React frontend** using the **MediaPipe API** for audio classification.
   - The frontend uses an **AudioContext** to capture audio from the user's microphone. The captured audio is processed in real-time, and the `yamnet.tflite` model is used to classify the audio data to determine whether speech is present.
   - **AudioClassifier** from MediaPipe is initialized, and a script processor is used to handle the audio data in chunks.
   - The system continuously checks for the presence of speech and logs "Speaking detected" when it is heard.
 
-## 4. Future Prospects
+### 4. Future Prospects
 - **Model Improvements**: Future versions of the system could decrease computation intensity by integrating more specialized models.
 
-# Hand Detection Documentation
+## Blur Detection Documentation
 
-## 1. Overview
-
-**Purpose:**  
-The hand detection component identifies and localizes human hands within an image or video frame. This is essential for various human-computer interaction tasks, gesture recognition applications, and safety monitoring systems. By leveraging machine learning models, the system can process live video feeds or static images to track the position of hands in real-time.
-
-**Model Types:**  
-- **Object Detection (Bounding Box Regression):** The model classifies whether a region contains a hand and simultaneously predicts bounding box coordinates.
-
-**Frameworks/Libraries:**  
-- **TensorFlow or PyTorch:** Common frameworks for implementing and deploying deep learning-based detection models.
-- **OpenCV:** Often used for image preprocessing and post-processing tasks (e.g., drawing bounding boxes).
-
----
-
-## 2. Models
-
-**General Information:**  
-Hand detection models can be trained on annotated datasets containing images of hands in various poses, lighting conditions, and backgrounds. The training data often includes bounding box annotations specifying where hands appear in the image.
-
-- **Training Data Set:**  
-  Datasets like EgoHands or custom-collected sets with labeled hand positions provide ground truth for training. Each image annotation includes bounding box coordinates `[x_min, y_min, x_max, y_max]`.
-
-- **Mathematics (Model Explanation):**  
-  A typical hand detection model outputs:
-  1. **Class Scores (C):** Probability that a bounding box contains a hand vs. background (often a binary classification: hand or no-hand).  
-     - **Mathematically:** For each proposed region, the model computes $`p(\text{hand})`$ and $`p(\text{no-hand})`$.  
-     - Using a softmax layer, the class probability for “hand” is:
-       $`p(\text{hand}) = \frac{e^{z_{\text{hand}}}}{e^{z_{\text{hand}}} + e^{z_{\text{no-hand}}}}`$
-
-       where $`z_{\text{hand}}`$ and $`z_{\text{no-hand}}`$ are the model’s unnormalized logit outputs.
-
-  2. **Bounding Box Regression (B):** Adjusts anchor box coordinates to tightly fit the hand.  
-     - If an anchor box’s coordinates are $`(x_a, y_a, w_a, h_a)`$ and ground truth box is $`(x_t, y_t, w_t, h_t)`$, the model learns offsets $`(t_x, t_y, t_w, t_h)`$ defined as:
-       $`t_x = \frac{x_t - x_a}{w_a}, \quad t_y = \frac{y_t - y_a}{h_a}, \quad t_w = \log\left(\frac{w_t}{w_a}\right), \quad t_h = \log\left(\frac{h_t}{h_a}\right)`$
-
-     - The loss function combines classification loss (e.g., cross-entropy) and regression loss (e.g., Smooth L1):
-       $`L = L_{\text{cls}}(p, p^{*}) + \lambda L_{\text{reg}}(t, t^{*})`$
-
-       where $`p^{*}`$ and $`t^{*}`$ are the ground truth labels and offsets, and $`\lambda`$ is a weighting factor.
-
-- **Potential Pitfalls:**  
-  - **Occlusions:** Hands partially hidden by objects can be missed.  
-  - **Complex Backgrounds:** Similar color tones or patterns may lead to false positives.  
-  - **Lighting Variability:** Poor lighting or shadows affect detection quality.
-
----
-
-## 3. Implementation
-
-**Integration with the Frontend:**  
-1. **Model Loading:**  
-   A pre-trained model (e.g., a MobileNet-based detector) is loaded into the frontend using TensorFlow.js or an API endpoint returning detection results.
-
-2. **Video/Camera Feed:**  
-   The frontend captures images from the user’s webcam. Each frame is passed to the detection model.
-
-3. **Rendering Results:**  
-   Once predictions are obtained, bounding boxes and confidence scores are drawn on the video feed using the browser’s canvas element.
-
-4. **Interaction:**  
-   The detected hand regions can trigger interactive UI elements, enabling users to control the interface through gestures.
-
----
-
-## 4. Future Prospects
-
-- **3D Hand Pose Estimation:**  
-  Extending beyond simple bounding boxes to fully articulated hand pose estimation.
-
-- **Multimodal Integration:**  
-  Combining hand detection with speech recognition or facial expression analysis for richer human-machine interfaces.
-
-- **On-Device Optimization:**  
-  Deploying lightweight, quantized models for real-time detection on mobile or embedded devices.
-
----
-
-# Blur Detection Documentation
-
-## 1. Overview
+### 1. Overview
 
 **Purpose:**  
 The blur detection component evaluates the sharpness of an image or video frame. It is useful for quality control in image processing pipelines, ensuring that captured images meet a certain clarity threshold before being processed or analyzed.
@@ -308,7 +228,7 @@ The blur detection component evaluates the sharpness of an image or video frame.
 
 ---
 
-## 2. Models
+### 2. Models
 
 **General Information:**  
 For a simple non-ML approach, blur detection often uses the variance of the Laplacian of the image. The idea is that sharp images have strong edges and hence higher variance in the Laplacian response, while blurry images have weaker edges and lower variance.
@@ -342,7 +262,7 @@ For a simple non-ML approach, blur detection often uses the variance of the Lapl
 
 ---
 
-## 3. Implementation
+### 3. Implementation
 
 **Integration with the Frontend:**
 1. **Image Acquisition:**  
@@ -359,7 +279,7 @@ For a simple non-ML approach, blur detection often uses the variance of the Lapl
 
 ---
 
-## 4. Future Prospects
+### 4. Future Prospects
 
 - **ML-based Classification:**  
   Incorporate a CNN trained to distinguish blurred and sharp images under various conditions, improving robustness over simple variance-based methods.
