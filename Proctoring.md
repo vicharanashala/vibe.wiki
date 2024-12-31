@@ -293,4 +293,381 @@ For a simple non-ML approach, blur detection often uses the variance of the Lapl
 ---
 
 
+# Snapshot Storage System Documentation
+
+## Overview
+The Snapshot Storage System is a robust client-side mechanism to store, retrieve, and manage snapshot data, leveraging **IndexedDB** and JavaScript utilities. It supports capturing video frames and screenshots, maintaining a fixed memory capacity, and automatically removing old snapshots.
+
+---
+
+## Architecture
+
+### Components
+* **`dbUtils.ts`**  
+  Handles direct interactions with IndexedDB, such as storing, retrieving, and deleting snapshots.
+* **`snapUtils.ts`**  
+  Provides high-level utility functions for managing snapshots, including frame and screenshot capture, and automatic database cleanup.
+
+---
+
+## Database Design
+
+### Database Details
+- **Database Name**: `ProctoringAppDB`
+- **Object Store Name**: `snapshots`
+- **Key Path**: `id` (auto-incremented)
+
+### Fields
+| **Field**     | **Type**    | **Description**                                       |
+|---------------|-------------|-------------------------------------------------------|
+| `id`          | `number`    | Auto-incremented unique identifier for each snapshot. |
+| `image`       | `string`    | Base64-encoded image of the captured video frame.     |
+| `screenshot`  | `string`    | Base64-encoded screenshot of the page (via `html2canvas`).|
+| `anomalyType` | `string`    | Description of the anomaly detected (e.g., "blur video").|
+| `timestamp`   | `string`    | ISO 8601 timestamp indicating when the snapshot was recorded.|
+
+---
+
+## `dbUtils.ts` Functions
+
+### 1. **Save Snapshot**
+
+#### Description
+Stores a new snapshot in the database.
+
+#### Parameters
+* `image` (string): Base64-encoded image of the snapshot.
+* `screenshot` (string): Base64-encoded screenshot of the page.
+* `anomalyType` (string): Type of anomaly associated with the snapshot.
+* `timestamp` (string): Time of creation in ISO 8601 format.
+
+#### Returns
+* `Promise<number>`: Resolves with the auto-incremented `id` of the saved snapshot.
+
+---
+
+### 2. **Retrieve All Snapshots**
+
+#### Description
+Fetches all snapshot records from the database.
+
+#### Returns
+* `Promise<Array>`: Resolves with an array of all snapshot records.
+
+---
+
+### 3. **Delete a Snapshot**
+
+#### Description
+Deletes a specific snapshot by its `id`.
+
+#### Parameters
+* `id` (number): Unique identifier of the snapshot to delete.
+
+#### Returns
+* `Promise<void>`: Resolves when the snapshot is deleted.
+
+---
+
+### 4. **Clear All Snapshots**
+
+#### Description
+Clears all entries in the `snapshots` object store.
+
+#### Returns
+* `Promise<void>`: Resolves when the object store is cleared.
+
+---
+
+### 5. **Get Next Auto-Increment ID**
+
+#### Description
+Calculates the next auto-increment ID based on the number of records in the object store.
+
+#### Returns
+* `Promise<number>`: Resolves with the next auto-increment ID.
+
+---
+
+## `snapUtils.ts` Functions
+
+### 1. **Handle Save Snapshot**
+
+#### Description
+Captures a video frame and a screenshot, then saves the data in the database. Automatically deletes the oldest snapshot if the total exceeds the memory capacity.
+
+#### Parameters
+* `anomalyType` (string): Description of the detected anomaly.
+* `video` (`HTMLVideoElement`): Reference to the video element capturing the feed.
+
+#### Returns
+* `Promise<number | undefined>`: Resolves with the ID of the saved snapshot or `undefined` if saving fails.
+
+#### Example Usage
+```typescript
+import { handleSaveSnapshot } from "./snapUtils";
+
+const videoElement = document.querySelector("video");
+handleSaveSnapshot({
+  anomalyType: "blur video",
+  video: videoElement,
+});
+```
+
+---
+
+### 2. **Capture Frame**
+
+#### Description
+Captures a single frame from the video feed and converts it to a Base64-encoded image.
+
+#### Parameters
+* `video` (`HTMLVideoElement`): Reference to the video element.
+
+#### Returns
+* `Promise<string | undefined>`: Base64-encoded image or `undefined` if capturing fails.
+
+---
+
+### 3. **Capture Screenshot**
+
+#### Description
+Takes a screenshot of the current page using `html2canvas`.
+
+#### Returns
+* `Promise<string | undefined>`: Base64-encoded screenshot or `undefined` if capturing fails.
+
+---
+
+### 4. **Delete Old Snapshot**
+
+#### Description
+Deletes the oldest snapshot if the total exceeds the memory capacity.
+
+#### Parameters
+* `added_id` (number): The ID of the most recently added snapshot.
+
+#### Returns
+* `Promise<void>`: Resolves when the old snapshot is deleted.
+
+---
+
+## Memory Management
+
+### Memory Capacity
+* **Capacity**: The database can hold up to `20` entries at a time (`memoryCapacity` is configurable).
+* **Automatic Cleanup**:
+  - When a new snapshot is saved, the system checks if the total entries exceed the capacity.
+  - The oldest snapshot is deleted to maintain the capacity.
+
+---
+
+## Testing and Validation
+
+### Test Cases
+1. **Save and Retrieve Snapshots**  
+   Capture video frames and screenshots, then verify their retrieval.
+2. **Auto-Increment ID Validation**  
+   Ensure IDs are correctly incremented.
+3. **Memory Capacity Enforcement**  
+   Add more than `20` snapshots and confirm the oldest entries are deleted.
+4. **Error Handling**  
+   Simulate errors (e.g., missing video feed) and ensure proper error messages are logged.
+
+---
+
+## Dependencies
+
+### Libraries
+* **html2canvas**  
+  Captures screenshots of the current page.  
+  [GitHub Repository](https://github.com/niklasvh/html2canvas)
+
+---
+
+## Future Enhancements
+
+1. **Filtered Retrieval**  
+   Add support for retrieving snapshots based on criteria (e.g., timestamp or anomaly type).
+2. **Remote Sync**  
+   Implement backup and synchronization with a server for persistent storage.
+3. **Optimized Storage**  
+   Compress Base64 images to save storage space.
+
+--- 
+
+# SnapshotRecorder Component Documentation
+
+## Overview
+The **SnapshotRecorder** component is a React functional component designed to capture snapshots of a video feed at regular intervals. It monitors anomalies in user behavior, maintains a counter for anomalies, and uploads a sequence of frames to the cloud if an anomaly is detected. The system ensures efficient storage and upload management by adhering to defined capacity limits.
+
+---
+
+## Component Details
+
+## Props
+
+### `anomalies`
+- **Type**: `Anomalies` (Interface)
+- **Description**: An object containing live anomaly data used to determine if a snapshot should be recorded and uploaded.
+- **Fields**:
+  | **Field**         | **Type**     | **Description**                                                  |
+  |-------------------|--------------|------------------------------------------------------------------|
+  | `lookAwayCount`   | `number`     | Tracks instances where the user is looking away.                |
+  | `numPeople`       | `number`     | The number of people detected in the video feed.                |
+  | `handCount`       | `number`     | The number of hands detected in the frame.                      |
+  | `isBlur`          | `string`     | Indicates if the video feed is blurred (`"Yes"` or `"No"`).      |
+  | `status`          | `string`     | Status of the user (e.g., `"User not detected."`).              |
+
+---
+
+## Key Features
+
+### 1. Video Feed Initialization
+- The component initializes the user's webcam on mount and assigns the video stream to a `videoRef`.
+- **Function**: `startWebcam`
+- **Error Handling**: Stops all video tracks on unmount to release resources.
+
+### 2. Snapshot Recording
+- Snapshots are captured every **2 seconds** using the `handleSaveSnapshot` function.
+- Anomalies are evaluated via the `getActiveAnomalies` helper function.
+
+### 3. Counter-Based Frame Upload
+- If an anomaly is detected:
+  1. A counter (`counterRef`) is set to **`counterLimit + 1`** (default: `6`).
+  2. While the counter is active, snapshots are stored without resetting the counter.
+  3. When the counter reaches `1`, the last **`2 * counterLimit + 1`** frames are uploaded to the cloud using the `upload` function.
+
+### 4. Anomaly Detection
+- Anomalies are evaluated using `getActiveAnomalies`, which checks:
+  - User looking away for extended periods.
+  - Multiple people detected in the frame.
+  - More than 2 hands visible.
+  - Blurred video feed.
+  - Specific user statuses (e.g., `"User not detected."`).
+
+---
+
+## Helper Functions
+
+### `getActiveAnomalies`
+**Description**: Evaluates the current `anomalies` prop to determine active anomalies.  
+**Returns**: A comma-separated string of active anomalies or an empty string if none are detected.
+
+**Active Anomalies**:
+- `"looking away"`: When `lookAwayCount` is a positive multiple of `5000`.
+- `"multiple people"`: When `numPeople > 1`.
+- `"more than two hands"`: When `handCount > 2`.
+- `"blur video"`: When `isBlur === "Yes"`.
+- Specific `status` messages (e.g., `"User not detected."`).
+
+---
+
+## Component Lifecycle
+
+### `useEffect` 1: Webcam Initialization
+- Runs on mount to start the webcam feed.
+- Calls `clearSnapshots` to ensure the database is empty before capturing new snapshots.
+- Stops video tracks on unmount.
+
+### `useEffect` 2: Snapshot Recording
+- Sets up an interval to capture snapshots every **2 seconds**.
+- Handles anomaly detection and counter-based uploads:
+  - Captures snapshots using `handleSaveSnapshot`.
+  - Uploads the last **`2 * counterLimit + 1`** frames when the counter reaches `1`.
+
+### `useEffect` 3: Prop Updates
+- Updates the `currentAnomaliesRef` whenever the `anomalies` prop changes.
+
+---
+
+## Constants
+
+### `counterLimit`
+- **Type**: `number`
+- **Default**: `5`
+- **Description**: Controls the counter for anomaly-based uploads. The total number of frames uploaded is **`2 * counterLimit + 1`**.
+
+---
+
+## Functions
+
+### 1. `startWebcam`
+- **Description**: Initializes the webcam feed and assigns the video stream to the `videoRef`.
+- **Error Handling**: Ensures video tracks are stopped on unmount.
+
+### 2. `handleSaveSnapshot`
+- **Import**: From `../../lib/snapUtils.ts`
+- **Description**: Captures the current video frame, evaluates anomalies, and stores the snapshot in IndexedDB.
+- **Returns**: The `id` of the saved snapshot or `undefined` on failure.
+
+### 3. `upload`
+- **Import**: From `../../lib/cloudUtils.ts`
+- **Description**: Uploads the last **`2 * counterLimit + 1`** frames to the cloud when anomalies are detected.
+
+---
+
+## Dependencies
+
+### Libraries
+- **React**: Provides the functional component framework.
+- **html2canvas**: Used indirectly via `snapUtils.ts` for capturing screenshots.
+- **IndexedDB**: Used for local storage of snapshots.
+- **Custom Modules**:
+  - `snapUtils.ts`: For managing snapshot capture and storage.
+  - `dbUtils.ts`: For clearing snapshots from IndexedDB.
+  - `cloudUtils.ts`: For uploading frames to the cloud.
+
+---
+
+## Usage Example
+
+```typescript
+import SnapshotRecorder from "./SnapshotRecorder";
+
+const anomalies = {
+  lookAwayCount: 5000,
+  numPeople: 2,
+  handCount: 3,
+  isBlur: "Yes",
+  status: "User not detected.",
+};
+
+function App() {
+  return <SnapshotRecorder anomalies={anomalies} />;
+}
+
+export default App;
+```
+## Testing and Validation
+
+### Test Cases
+1. **Webcam Initialization**:
+   - Verify that the webcam feed starts and stops correctly.
+2. **Snapshot Capture**:
+   - Confirm snapshots are stored in IndexedDB every **2 seconds**.
+3. **Anomaly Detection**:
+   - Test scenarios with various combinations of anomalies.
+4. **Counter-Based Uploads**:
+   - Trigger uploads by simulating anomalies and verify the correct number of frames are uploaded.
+5. **Error Handling**:
+   - Ensure the component logs meaningful errors for missing video feed or snapshot failures.
+
+---
+
+## Notes
+- The upload capacity (`2 * counterLimit + 1`) must not exceed the memory capacity defined in `snapUtils.ts`.
+- The component is designed to efficiently manage resources by clearing old snapshots and stopping unused video streams.
+
+---
+
+## Future Enhancements
+
+1. **Dynamic Memory Management**:
+   - Adjust memory and upload capacities based on system performance.
+2. **Enhanced Anomaly Detection**:
+   - Integrate AI-based models for more precise anomaly detection.
+3. **UI Feedback**:
+   - Display real-time feedback about active anomalies and uploads.
+
 
