@@ -1,11 +1,11 @@
 The AI proctoring components used in this project are: 
 
 * Pose Detection
-* Web Gaze Detection (To be replaced with Pose Detection)
 * Hand Detection
 * Blur Detection
-* Human speech detection
-* Multi-Person detection
+* Human speech detection (VAD)
+* Virtual Background Detection (to be added soon)
+
 
 # Documentation
 
@@ -14,7 +14,7 @@ The AI proctoring components used in this project are:
 ## 1. Overview
 
 **Purpose:**  
-This project uses an AI-based Pose detection model to determine if a user’s face (specifically the nose and eyes) is centered within a designated area on the screen. By analyzing the relative positions of key facial landmarks, it can infer if the user is looking at the lecture (i.e., maintaining focus) or showing signs of distraction.
+This project uses an AI-based Pose detection model to determine if a user’s face (specifically the nose and eyes) is centered within a designated area on the screen. By analyzing the relative positions of key facial landmarks, it can infer if the user is looking at the lecture (i.e., maintaining focus) or showing signs of distraction. It is also used to detect the number of people in the camera feed.
 
 **Model Types:**  
 - **Pose Estimation (Landmark Detection):** The system identifies and tracks specific facial landmarks (nose, left eye, right eye) in real-time.
@@ -95,6 +95,93 @@ This project uses an AI-based Pose detection model to determine if a user’s fa
   Combine gaze/pose detection with speech analysis or facial expression recognition for comprehensive user engagement tracking.
 
 ---  
+
+# Hand Detection and Gesture Recognition
+
+## 1. Overview
+
+**Purpose:**  
+This component leverages Mediapipe’s Hand Landmarker API to detect and analyze hand gestures in real-time from a webcam feed. It determines the number of hands in the feed and identifies specific gestures, such as raised fingers, thumbs-up, or thumbs-down.
+
+**Features:**  
+- Detects up to three hands in a video feed.  
+- Analyzes hand landmarks to identify gestures and the number of raised fingers.  
+- Displays the detected gesture and the count of hands in the UI.  
+
+**Frameworks/Libraries:**  
+- **React:** Provides the frontend for user interaction.  
+- **Mediapipe Tasks Vision:** Handles real-time hand landmark detection.  
+
+---
+
+## 2. Models
+
+**Model Details:**  
+- **Pre-trained Mediapipe Hand Landmarker:**  
+  The model detects and tracks 21 hand landmarks, including joints and fingertips.  
+
+**Input:**  
+- Video frames captured from the user's webcam.  
+
+**Output:**  
+- A list of hand landmarks for each detected hand, along with gesture analysis.  
+
+**Limitations:**  
+- **Lighting Conditions:** Poor lighting can hinder accurate detection.  
+- **Complex Gestures:** Non-standard hand gestures may not be interpreted correctly.  
+
+---
+
+## 3. Implementation
+
+**Workflow:**  
+
+1. **Video Input Acquisition:**  
+   The component accesses the user's webcam using `navigator.mediaDevices.getUserMedia({ video: true })` and streams the video feed to the Hand Landmarker API.  
+
+2. **Hand Detection:**  
+   The Mediapipe Hand Landmarker processes video frames to identify hand landmarks.  
+
+3. **Gesture Analysis:**  
+   The following checks are performed on hand landmarks to interpret gestures:  
+   
+   - **Finger Raised Check:**  
+     Verifies if a finger is raised by analyzing the y-coordinates of its landmarks (MCP, PIP, DIP, TIP).  
+
+     - A finger is raised if the y-coordinate decreases monotonically from MCP to TIP and if the angle of the finger exceeds a threshold.  
+
+   - **Thumb Check:**  
+     Determines if the thumb is raised, extended, or in a downward position based on its relative position and angle.  
+
+   - **Gesture Interpretation:**  
+     Gestures are deduced by combining the number of raised fingers with the thumb’s position. Examples include:  
+     - **"Thumbs Up":** Thumb raised, other fingers down.  
+     - **"5":** All fingers extended, thumb positioned outside the palm.  
+
+4. **UI Updates:**  
+   The component displays:  
+   - The detected gesture.  
+   - The number of hands in the feed.  
+
+---
+
+## 4. Future Prospects
+
+- **Additional Gesture Support:**  
+  Extend the logic to detect more complex hand gestures (e.g., "peace" or "OK" signs).  
+
+- **Multi-Hand Gesture Analysis:**  
+  Implement logic to analyze interactions between multiple hands in the feed.  
+
+- **Real-Time Feedback:**  
+  Display live visual overlays on detected hands, such as bounding boxes or labels for raised fingers.  
+
+- **Robustness Improvements:**  
+  Apply noise reduction techniques to improve gesture recognition in challenging environments (e.g., poor lighting, occlusions).  
+
+---
+
+
 
 # VAD
 
@@ -284,107 +371,6 @@ For a simple non-ML approach, blur detection often uses the variance of the Lapl
   Combine blur detection with other image quality metrics (e.g., noise level, exposure) for comprehensive quality assessment.
 
 ---
-
-
-# Web Gaze Detection:
-
-## 1. Overview
-
-**Purpose:**  
-This project leverages browser-based eye-tracking to improve user experience in web applications by detecting where on the screen a user is looking. Using WebGazer.js, a client-side machine learning library, the system correlates webcam-based eye features with screen coordinates. In a proctored training environment, this can help ensure that students remain attentive and engaged.
-
-**Model Types:**  
-- **Regression:** The solution uses regression techniques internally (e.g., ridge regression) to map detected eye features to screen coordinates.
-
-**Frameworks/Libraries:**  
-- **WebGazer.js:** An in-browser eye-tracking library that uses ML to estimate gaze positions.
-- **React:** A front-end library for building dynamic user interfaces.
-
----
-
-## 2. Models
-
-**General Information:**  
-WebGazer.js trains the model on-the-fly, using calibration points that the user fixates on. Each calibration point provides a known screen position, allowing the model to learn how the user’s unique facial and eye attributes map to coordinates.
-
-- **Training Data Set:**  
-  Generated interactively from the user’s gaze. As the user looks at predefined positions on the screen, these positions form a labeled dataset for gaze estimation.
-
-- **Model Source:**  
-  The model is embedded in WebGazer.js, which is open-source and runs all ML computations in the browser. There is no need for external ML infrastructure.
-
-- **Potential Pitfalls:**  
-  - **Lighting Conditions:** Poor or changing lighting can reduce accuracy.
-  - **Camera Quality & Position:** Non-ideal webcam positioning or low resolution can hamper gaze detection.
-  - **User Movement:** Shifting posture or angle can degrade accuracy after calibration.
-  - **Limited Calibration:** Inadequate calibration data leads to less reliable gaze predictions.
-
----
-
-## 3. Implementation
-
-**Integration with the Frontend:**  
-The component initializes WebGazer on mount. The workflow is:
-
-1. **Initialization:**  
-   Checks for `window.webgazer`. If found, sets regression parameters and starts video capture.
-
-2. **Calibration:**  
-   Displays a sequence of points on the screen. After each point, `window.webgazer.recordScreenPosition(x, y, "click")` is called to build the calibration dataset.
-
-3. **Real-Time Inference:**  
-   Once calibration is complete, WebGazer provides continuous gaze coordinates. The component uses these to determine if the user’s gaze is within a certain viewport region.
-
-4. **UI and Controls:**  
-   React handles the display of calibration instructions, prompts the user to begin calibration, and shows real-time status updates post-calibration.
-
----
-
-## 4. Future Prospects
-
-- **Adaptive Calibration:**  
-  Automate re-calibration if the user’s position shifts or over time for sustained accuracy.
-
-- **Advanced Models:**  
-  Integrate with other ML frameworks (TensorFlow.js) or incorporate facial landmark models for enhanced precision.
-
-- **Contextual UI Actions:**  
-  Implement actions triggered by gaze position (e.g., auto-scroll, highlight UI elements) to improve user experience.
-
-- **Analytics & Improvement:**  
-  Collect anonymized gaze data (with consent) to continually refine and improve models and UX strategies.
-
-
-
-# Multi-Person Detection Model
-
-## 1. Overview
-- **Purpose**: The Multi-Person Detection system is designed to raise flags when there are multiple people in the camera feed, ensuring that the student is alone in the room while using the platform.
-- **Model Types**: Object Detection (detecting and classifying people within images or video frames).
-- **Frameworks/Libraries**: 
-  - **COCO-SSD** (for object detection, particularly focused on detecting people)
-  - **TensorFlow.js** (for running the object detection model in the browser)
-  - **React** (for frontend integration)
-  - **HTML5 Canvas API** (for drawing bounding boxes and displaying results)
-
-## 2. Models
-- **General Information**:
-  - The primary model used for multi-person detection is the **COCO-SSD** model, which is pre-trained on the COCO dataset. This model is designed to detect a wide range of objects, including people, animals, and everyday items.
-  - **Model Source**: The COCO-SSD model is provided by TensorFlow and is pre-trained on the COCO dataset, which contains a variety of labeled images for object detection tasks.
-  - **Potential Pitfalls**:
-    - **Accuracy in Real-World Scenarios**: While the COCO-SSD model is powerful, its accuracy can be impacted by factors like lighting conditions, occlusion (when people are partially hidden), and video resolution.
-    - **Performance**: Real-time detection in the browser can be computationally intensive, particularly with multiple objects. The performance may degrade on lower-end devices or if there are too many objects in the frame.
-
-## 3. Implementation
-- **Integration**:
-  - The multi-person detection system is integrated with a **React frontend**. The video stream is captured via the browser's **getUserMedia** API, which provides access to the user's webcam.
-  - The **TensorFlow.js** library is used to load and run the pre-trained COCO-SSD model in the browser. Every 200ms, the system processes the video frame to detect people and draw bounding boxes around them.
-  - The results are displayed using the **HTML5 Canvas API**. The bounding boxes are drawn over the video feed, and the number of detected people is updated in real-time on the UI.
-  - The system runs in the background continuously detecting people as long as the webcam feed is active.
-
-## 4. Future Prospects
-- **Model Improvements**: Efforts can be made to reduce the computational intensity of the component.
-
 
 
 
