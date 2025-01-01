@@ -523,10 +523,12 @@ The **SnapshotRecorder** component is a React functional component designed to c
 - Anomalies are evaluated via the `getActiveAnomalies` helper function.
 
 ### 3. Counter-Based Frame Upload
+The idea is to upload `counterLimit` number of snapshots both before and after the detection of an anomaly to cloud for persistent storage.
 - If an anomaly is detected:
-  1. A counter (`counterRef`) is set to **`counterLimit + 1`** (default: `6`).
+  1. A counter is started which is decremented after saving each snapshot.
   2. While the counter is active, snapshots are stored without resetting the counter.
-  3. When the counter reaches `1`, the last **`2 * counterLimit + 1`** frames are uploaded to the cloud using the `upload` function.
+  3. When the counter reaches `1`, the last **`2 * counterLimit + 1`** (2 * counterLimit on either side of the frame with the anomaly, + the frame containing the anomaly) frames are uploaded to the cloud using the `upload` function.
+**Note: It is crucial that the number of snapshots uploaded to cloud at any instance does not exceed the memory capacity defined in the snapUtils.ts file. ie., ```memoryCapacity >= 2 * counterLimit + 1```
 
 ### 4. Anomaly Detection
 - Anomalies are evaluated using `getActiveAnomalies`, which checks:
