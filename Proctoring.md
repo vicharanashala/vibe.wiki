@@ -528,7 +528,10 @@ The idea is to upload `counterLimit` number of snapshots both before and after t
   1. A counter is started which is decremented after saving each snapshot.
   2. While the counter is active, snapshots are stored without resetting the counter.
   3. When the counter reaches `1`, the last **`2 * counterLimit + 1`** (2 * counterLimit on either side of the frame with the anomaly, + the frame containing the anomaly) frames are uploaded to the cloud using the `upload` function.
-**Note: It is crucial that the number of snapshots uploaded to cloud at any instance does not exceed the memory capacity defined in the snapUtils.ts file. ie., ```memoryCapacity >= 2 * counterLimit + 1```
+**Note: It is crucial that the number of snapshots uploaded to cloud at any instance does not exceed the memory capacity defined in the snapUtils.ts file. ie.,** 
+```
+memoryCapacity >= 2 * counterLimit + 1
+```
 
 ### 4. Anomaly Detection
 - Anomalies are evaluated using `getActiveAnomalies`, which checks:
