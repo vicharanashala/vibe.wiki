@@ -460,7 +460,7 @@ Deletes the oldest snapshot if the total exceeds the memory capacity.
 2. **Auto-Increment ID Validation**  
    Ensure IDs are correctly incremented.
 3. **Memory Capacity Enforcement**  
-   Add more than `20` snapshots and confirm the oldest entries are deleted.
+   Change the `memoryCapacity` configurable and ensure that the change reflects in the length of the retrieved snapshots array.
 4. **Error Handling**  
    Simulate errors (e.g., missing video feed) and ensure proper error messages are logged.
 
