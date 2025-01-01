@@ -62,19 +62,13 @@ This project uses an AI-based Pose detection model to determine if a user’s fa
      Let $`x_{L}`$ and $`x_{R}`$ be the normalized $x$-coordinates of the left and right eye landmarks respectively. The horizontal eye difference is:  
      $`eyeDiff = |x_{L} - x_{R}|`$.
    
-   - **Nose-Eye Distance Calculation:**  
-     To gauge if the user is looking straight ahead, we consider the midpoint of the eyes:  
-     $`x_{eyeCenter} = \frac{x_{L} + x_{R}}{2}`$  
-     The nose-eye distance is:  
-     $`noseEyeDistance = |x_{N} - x_{eyeCenter}|`$.
-   
    - **Interpreting the Metrics:**  
-     If $`eyeDiff < 0.050`$ or $`noseEyeDistance < 0.0010`$, the system concludes that the user might be looking away or not maintaining a proper viewing angle. In that case, it increments a “look away” counter.
+     If $`eyeDiff < minEyeDiffForFocus`$, the system concludes that the user might be looking away or not maintaining a proper viewing angle. In that case, it increments a “look away” counter. `minEyeDiffForFocus` is defined at the start of the component.
    
    By setting empirical thresholds, these distances and differences convert into actionable logic for focus detection.
    
 4. **User Feedback and UI Updates:**  
-   - A status message is displayed to indicate if the user is “inside the frame” or “focus on the lecture!”  
+   - A status message is displayed to indicate if the user is “inside the frame” or "User not in the box" or “focus on the lecture!” or "User not detected" 
    - A “look away” count increments whenever the user seems distracted, providing a simple metric for gauging attention over time.
 
 ---
@@ -85,13 +79,13 @@ This project uses an AI-based Pose detection model to determine if a user’s fa
   Incorporate more facial landmarks (e.g., mouth, shoulders) for even more robust engagement metrics, such as detecting if the user is talking or nodding.
 
 - **Temporal Analysis with Smoothing:**  
-  Apply temporal averaging or filtering to the nose-eye distance and eye difference measurements to reduce noise and improve accuracy over multiple frames.
+  Apply temporal averaging or filtering to eye difference measurements to reduce noise and improve accuracy over multiple frames.
 
 - **Multi-person Scenarios:**  
   Extend the approach to handle multiple faces simultaneously, useful in group online sessions or lectures.
 
 - **Integration with Other Modalities:**  
-  Combine gaze/pose detection with speech analysis or facial expression recognition for comprehensive user engagement tracking.
+  Combine pose detection with speech analysis or facial expression recognition for comprehensive user engagement tracking.
 
 ---  
 
@@ -147,10 +141,10 @@ This component leverages Mediapipe’s Hand Landmarker API to detect and analyze
    - **Finger Raised Check:**  
      Verifies if a finger is raised by analyzing the y-coordinates of its landmarks (MCP, PIP, DIP, TIP).  
 
-     - A finger is raised if the y-coordinate decreases monotonically from MCP to TIP and if the angle of the finger exceeds a threshold.  
+     - A finger is raised if the y-coordinate decreases monotonically from MCP to TIP and if the angle of the finger exceeds a threshold. The tangent of this angle is a configurable named `minAngleTanForRaised` defined at the start of the component.
 
    - **Thumb Check:**  
-     Determines if the thumb is raised, extended, or in a downward position based on its relative position and angle.  
+     Determines if the thumb is raised, extended, or in a downward position based on its relative position and angle. There is another configurable called `minAngleTanForDown` for detecting thumbs down.
 
    - **Gesture Interpretation:**  
      Gestures are deduced by combining the number of raised fingers with the thumb’s position. Examples include:  
