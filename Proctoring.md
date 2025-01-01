@@ -379,16 +379,6 @@ Clears all entries in the `snapshots` object store.
 
 ---
 
-### 5. **Get Next Auto-Increment ID**
-
-#### Description
-Calculates the next auto-increment ID based on the number of records in the object store.
-
-#### Returns
-* `Promise<number>`: Resolves with the next auto-increment ID.
-
----
-
 ## `snapUtils.ts` Functions
 
 ### 1. **Handle Save Snapshot**
